@@ -51,12 +51,25 @@
             <i class="bi bi-person-fill text-white fs-4"></i>
           </div>
           <div class="d-inline-block align-middle ms-2 text-start">
-            <h6 class="mb-0 text-nowrap">User</h6>
-            <small class="text-light text-nowrap d-block">user@email.com</small>
+            <h6 class="mb-0 text-nowrap">
+              
+
+           
+            <?php
+            echo htmlspecialchars($_SESSION['staff']['fld_staff_name'] ?? 'User');
+            ?>
+            </h6>
+            <small class="text-light text-nowrap d-block">
+              <?php
+              echo htmlspecialchars($_SESSION['staff']['fld_staff_email'] ?? 'user@email.com');
+              ?>
+            </small>
           </div>
         </a>
         <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item" href="">Logout</a></li>
+          <li>
+            <a class="dropdown-item" href="<?php echo BASE_URL; ?>index.php?url=logincontroller/logout">Logout</a>
+          </li>
         </ul>
       </div>
     </div>

@@ -1,4 +1,5 @@
 <?php
+session_start();
 ob_start();
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -12,6 +13,12 @@ if (isset($_GET['url']))
     $url = explode('/', rtrim($_GET['url'], '/'));
 else
     $url = array();
+
+$currentController = strtolower($url[0] ?? '');
+if (!isset($_SESSION['staff']) && $currentController !== 'logincontroller') {
+    header("Location: " . BASE_URL . "index.php?url=logincontroller");
+    exit;
+}
 
 if (!empty($url[0])) {
     $rawName = $url[0];

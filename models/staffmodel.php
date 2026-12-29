@@ -83,4 +83,12 @@ class StaffModel {
         $stmt->bindParam(":id", $id);
         $stmt->execute();
     }
+
+    public function getByEmail($email){
+        $sql = "SELECT * FROM tbl_staffs_a215521 WHERE fld_staff_email = :email";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindParam(":email", $email);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 }
