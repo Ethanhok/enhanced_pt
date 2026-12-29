@@ -31,12 +31,14 @@
             Customers
           </a>
         </li>
+        <?php if (isset($_SESSION['staff']) && $_SESSION['staff']['fld_staff_role'] === 'Admin'): ?>
         <li class="nav-item mb-3">
           <a href="<?php echo BASE_URL; ?>index.php?url=staffcontroller" class="text-decoration-none text-white">
             <i class="bi bi-bar-chart-line-fill me-2"></i>
             Staffs
           </a>
         </li>
+        <?php endif; ?>
         <li class="nav-item mb-3">
           <a href="<?php echo BASE_URL; ?>index.php?url=ordercontroller" class="text-decoration-none text-white">
             <i class="bi bi-bar-chart-line-fill me-2"></i>
