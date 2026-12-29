@@ -4,10 +4,12 @@ class ProductController extends Controller {
     private $model;
 
     public function __construct() {
-        $this->model = $this->model("productmodel");
+       
          if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+
+         $this->model = $this->model("productmodel");
     }
 
     // Set a one-shot flash message for the next page load
@@ -16,6 +18,14 @@ class ProductController extends Controller {
             'message' => $message,
             'context' => $context
         ];
+    }
+//only allow admin to edit, delete, or create products
+    private function requireAdmin() {
+        if (!isset($_SESSION['staff']) || $_SESSION['staff']['fld_staff_role'] !== 'Admin') {
+            $this->flash('Access denied. You do not have permission to perform this action.', 'danger');
+            header("Location: " . BASE_URL . "index.php?url=productcontroller");
+            exit();
+        }
     }
 
     public function index() {
@@ -26,6 +36,7 @@ class ProductController extends Controller {
     }
 
     public function save() {
+        $this->requireAdmin();
         $data = $_POST;
         if (isset($data['original_product_num'])) {
             $this->model->update($data);
@@ -39,6 +50,7 @@ class ProductController extends Controller {
     }
 
     public function edit($id) {
+        $this->requireAdmin();
         $aproduct = $this->model->readById($id);
         if (!$aproduct) {
             exit;
@@ -49,7 +61,7 @@ class ProductController extends Controller {
         ]);
     }
     public function delete($id) {
-        
+        $this->requireAdmin();
     $aproduct = $this->model->readById($id);
     if (!$aproduct) {
         exit;

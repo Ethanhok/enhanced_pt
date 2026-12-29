@@ -3,10 +3,18 @@ class CustomerController extends Controller {
     private $model;
 
     public function __construct() {
-        $this->model = $this->model("customermodel");
+      
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+
+        if (!isset($_SESSION['staff']) || $_SESSION['staff']['fld_staff_role'] !== 'Admin') {
+            header("Location: " . BASE_URL . "index.php");
+            exit();
+        }
+
+
+          $this->model = $this->model("customermodel");
     }
     // Set a one-shot flash message for the next page load
     private function flash($message, $context = 'success') {

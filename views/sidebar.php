@@ -13,24 +13,28 @@
             Home
           </a>
         </li>
+        <?php if (isset($_SESSION['staff']) && $_SESSION['staff']['fld_staff_role'] === 'Admin'): ?>
         <li class="nav-item mb-3">
           <a href="<?php echo BASE_URL; ?>index.php" class="text-decoration-none text-white">
             <i class="bi bi-bar-chart-line-fill me-2"></i>
             Dashboard
           </a>
         </li>
+        <?php endif; ?>
          <li class="nav-item mb-3">
           <a href="<?php echo BASE_URL; ?>index.php?url=productcontroller" class="text-decoration-none text-white">
             <i class="bi bi-bar-chart-line-fill me-2"></i>
             Products
           </a>
         </li>
+        <?php if (isset($_SESSION['staff']) && $_SESSION['staff']['fld_staff_role'] === 'Admin'): ?>
         <li class="nav-item mb-3">
           <a href="<?php echo BASE_URL; ?>index.php?url=customercontroller" class="text-decoration-none text-white">
             <i class="bi bi-bar-chart-line-fill me-2"></i>
             Customers
           </a>
         </li>
+        <?php endif; ?>
         <?php if (isset($_SESSION['staff']) && $_SESSION['staff']['fld_staff_role'] === 'Admin'): ?>
         <li class="nav-item mb-3">
           <a href="<?php echo BASE_URL; ?>index.php?url=staffcontroller" class="text-decoration-none text-white">
