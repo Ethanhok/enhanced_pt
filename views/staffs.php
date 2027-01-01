@@ -109,7 +109,7 @@
             </div>
         </div>
         <div class="table-responsive">
-            <table class="table table-dark table-striped">
+            <table class="table table-light table-striped datatable">
                 <thead>
                     <tr>
                         <th>Staff ID</th>

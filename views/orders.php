@@ -75,8 +75,8 @@ ob_start();
         </div>
         <hr>
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
-                <thead class="table-dark"><tr><th>Order No.</th><th>Date</th><th>Staff</th><th>Customer</th><th>Actions</th></tr></thead>
+            <table class="table table-striped table-hover datatable">
+                <thead class="table-light"><tr><th>Order No.</th><th>Date</th><th>Staff</th><th>Customer</th><th>Actions</th></tr></thead>
                 <tbody>
                     <?php if (!empty($orders)): ?>
                         <?php foreach ($orders as $order): ?>
