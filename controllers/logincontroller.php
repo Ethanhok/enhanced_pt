@@ -21,6 +21,38 @@ class LoginController {
     // 处理登录表单提交：index.php?url=logincontroller/authenticate
     public function authenticate() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+// 1. 验证 Cloudflare Turnstile (CAPTCHA)
+            $turnstileResponse = $_POST['cf-turnstile-response'] ?? '';
+            if (empty($turnstileResponse)) {
+                $error = "Please complete the CAPTCHA verification.";
+                require_once 'views/login.php';
+                return;
+            }
+
+            // 官方测试 Secret Key
+            $secretKey = "1x0000000000000000000000000000000AA";
+            $verifyUrl = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, $verifyUrl);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
+                'secret'   => $secretKey,
+                'response' => $turnstileResponse,
+                'remoteip' => $_SERVER['REMOTE_ADDR'] ?? ''
+            ]));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            $response = curl_exec($ch);
+            curl_close($ch);
+
+            $result = json_decode($response, true);
+            if (empty($result['success'])) {
+                $error = "CAPTCHA verification failed. Please try again.";
+                require_once 'views/login.php';
+                return;
+            }
+
             $email = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
 
