@@ -26,7 +26,7 @@ ob_start();
 
         <hr>
 
-        <form action="<?= BASE_URL ?>productcontroller/save" method="post" class="needs-validation" novalidate>
+        <form action="<?= BASE_URL ?>productcontroller/save" method="post" class="needs-validation" novalidate enctype="multipart/form-data">
 
             <?php if (isset($aproduct)): ?>
                 <input type="hidden" name="original_product_num" value="<?php echo htmlspecialchars($aproduct['fld_product_num']); ?>">
@@ -42,20 +42,20 @@ ob_start();
                     </div>
                 </div>
                 <div class="col-md-3">
-                      <label for="name" class="form-label">Product Name <span class="text-danger" aria-hidden="true">*</span></label>
-                      <select name="product_name" id="name" class="form-select" required>
-                       <option value="">Select Product</option>
+                    <label for="name" class="form-label">Product Name <span class="text-danger" aria-hidden="true">*</span></label>
+                    <select name="product_name" id="name" class="form-select" required>
+                        <option value="">Select Product</option>
                         <?php
-                        $productOptions = ['70% Single-Origin Dark Chocolate', 'Roasted Almond Milk Chocolate', 'Sea Salt Caramel Dark Bar','Artisan Truffle Assortment Box'];
-                         $currentName = isset($aproduct) ? $aproduct['fld_product_name'] : '';
-                         foreach ($productOptions as $opt):
+                        $productOptions = ['70% Single-Origin Dark Chocolate', 'Roasted Almond Milk Chocolate', 'Sea Salt Caramel Dark Bar', 'Artisan Truffle Assortment Box'];
+                        $currentName = isset($aproduct) ? $aproduct['fld_product_name'] : '';
+                        foreach ($productOptions as $opt):
                         ?>
-                       <option value="<?= htmlspecialchars($opt) ?>" <?= $currentName === $opt ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($opt) ?>
-                       </option>
+                            <option value="<?= htmlspecialchars($opt) ?>" <?= $currentName === $opt ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($opt) ?>
+                            </option>
                         <?php endforeach; ?>
-                      </select>
-                     <div class="invalid-feedback">
+                    </select>
+                    <div class="invalid-feedback">
                         Please select a Product Name.
                     </div>
                 </div>
@@ -110,8 +110,11 @@ ob_start();
                 </div>
                 <div class="col-md-3">
                     <label for="product_image" class="form-label">Image</label>
-                    <input name="product_image" id="product_image" type="text" class="form-control" placeholder="Enter image filename"
-                        value="<?php echo isset($aproduct) ? htmlspecialchars($aproduct['fld_product_image']) : ''; ?>">
+                    <input name="product_image" id="product_image" type="file" class="form-control" accept="image/*">
+                    <?php if (isset($aproduct) && !empty($aproduct['fld_product_image'])): ?>
+                        <small class="text-muted">Current: <?= htmlspecialchars($aproduct['fld_product_image']) ?></small>
+                        <input type="hidden" name="existing_image" value="<?= htmlspecialchars($aproduct['fld_product_image']) ?>">
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -171,22 +174,22 @@ ob_start();
                                 <td><?php echo htmlspecialchars($product['fld_product_brand']); ?></td>
                                 <td><?php echo htmlspecialchars($product['fld_product_weight']); ?></td>
                                 <td>
-                                    <a href="<?=BASE_URL;?>productcontroller/edit/<?php echo htmlspecialchars($product['fld_product_num']); ?>" class="btn btn-sm btn-warning">
+                                    <a href="<?= BASE_URL; ?>productcontroller/edit/<?php echo htmlspecialchars($product['fld_product_num']); ?>" class="btn btn-sm btn-warning">
                                         <i class="bi bi-pencil"></i>
                                     </a>
 
-                                    
+
                                     <!-- <a href="<?= BASE_URL ?>images/<?= htmlspecialchars($product['fld_product_image'] ?? '') ?>" target="_blank" class="btn btn-sm btn-info text-white">
                                         <i class="bi bi-image"></i>
                                     </a> -->
-                                     <a href="#" class="btn btn-sm btn-info text-white"
+                                    <a href="#" class="btn btn-sm btn-info text-white"
                                         data-bs-toggle="modal"
                                         data-bs-target="#imageModal"
                                         data-image="<?= htmlspecialchars($product['fld_product_image'] ?? '') ?>"
-                                         data-product="<?= htmlspecialchars($product['fld_product_num']) ?> - <?= htmlspecialchars($product['fld_product_name']) ?>">
-                                          <i class="bi bi-image"></i>
+                                        data-product="<?= htmlspecialchars($product['fld_product_num']) ?> - <?= htmlspecialchars($product['fld_product_name']) ?>">
+                                        <i class="bi bi-image"></i>
                                     </a>
-                                    
+
 
                                     <a href="<?= BASE_URL ?>productcontroller/delete/<?= $product['fld_product_num'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure to delete?');">
                                         <i class="bi bi-trash"></i>
@@ -206,110 +209,123 @@ ob_start();
 </div>
 
 <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="imageModalLabel">Product Image</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body text-center">
-        <img id="modalImage" src="" alt="Product image" class="img-fluid rounded" style="max-height: 70vh;">
-        <p id="modalNoImage" class="text-muted d-none mt-3">No image available for this product.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const imageModal = document.getElementById('imageModal');
-    if (!imageModal) return;
- 
-    imageModal.addEventListener('show.bs.modal', function (event) {
-        const button = event.relatedTarget;          // the button that opened the modal
-        const imageFile = button.getAttribute('data-image');
-        const productLabel = button.getAttribute('data-product');
- 
-        const modalImage = document.getElementById('modalImage');
-        const modalNoImage = document.getElementById('modalNoImage');
-        const modalTitle = document.getElementById('imageModalLabel');
- 
-        modalTitle.textContent = productLabel || 'Product Image';
- 
-        if (imageFile && imageFile.trim() !== '') {
-            modalImage.src = '<?= BASE_URL ?>images/' + imageFile;
-            modalImage.classList.remove('d-none');
-            modalNoImage.classList.add('d-none');
-        } else {
-            modalImage.src = '';
-            modalImage.classList.add('d-none');
-            modalNoImage.classList.remove('d-none');
-        }
-    });
-});
-</script>
-
-<?php if (!empty($flash)): ?>
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="productToast" class="toast align-items-center text-bg-<?= htmlspecialchars($flash['context']) ?> border-0" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-            <div class="toast-body">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                <?= htmlspecialchars($flash['message']) ?>
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Product Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" alt="Product image" class="img-fluid rounded" style="max-height: 70vh;">
+                <p id="modalNoImage" class="text-muted d-none mt-3">No image available for this product.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const imageModal = document.getElementById('imageModal');
+        if (!imageModal) return;
+
+        imageModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget; // the button that opened the modal
+            const imageFile = button.getAttribute('data-image');
+            const productLabel = button.getAttribute('data-product');
+
+            const modalImage = document.getElementById('modalImage');
+            const modalNoImage = document.getElementById('modalNoImage');
+            const modalTitle = document.getElementById('imageModalLabel');
+
+            modalTitle.textContent = productLabel || 'Product Image';
+
+            if (imageFile && imageFile.trim() !== '') {
+                modalImage.src = '<?= BASE_URL ?>images/' + imageFile;
+                modalImage.classList.remove('d-none');
+                modalNoImage.classList.add('d-none');
+            } else {
+                modalImage.src = '';
+                modalImage.classList.add('d-none');
+                modalNoImage.classList.remove('d-none');
+            }
+        });
+    });
+</script>
+
+<?php if (!empty($flash)): ?>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="productToast" class="toast align-items-center text-bg-<?= htmlspecialchars($flash['context']) ?> border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <?= htmlspecialchars($flash['message']) ?>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
 <?php endif; ?>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const toastEl = document.getElementById('productToast');
-    if (toastEl) {
-        const toast = new bootstrap.Toast(toastEl, {
-            autohide: true,
-            delay: 4000
-        });
-        toast.show();
-    }
-    const productPresets = {
-        '70% Single-Origin Dark Chocolate': { weight: '100', price: '15.00',image: 'dark-70.png' },
-        'Roasted Almond Milk Chocolate': { weight: '200', price: '25.00',image: 'almond-milk.png' },
-       'Sea Salt Caramel Dark Bar': { weight: '150', price: '20.00',image: 'sea-salt-caramel.png' },
-        'Artisan Truffle Assortment Box': { weight: '500', price: '65.00',image: 'truffle-box.png' }
-    };
-
-    const nameSelect  = document.getElementById('name');
-    const weightInput = document.getElementById('weight');
-    const priceInput  = document.getElementById('price');
-    const imageInput  = document.getElementById('product_image');
-
-    if (nameSelect && weightInput && priceInput) {
-        nameSelect.addEventListener('change', function () {
-            const preset = productPresets[this.value];
-            if (preset) {
-                weightInput.value = preset.weight;
-                priceInput.value  = preset.price;
-                imageInput.value  = preset.image;
-            } else {
-                weightInput.value = '';
-                priceInput.value  = '';
-                imageInput.value  = '';
+    document.addEventListener('DOMContentLoaded', function() {
+        const toastEl = document.getElementById('productToast');
+        if (toastEl) {
+            const toast = new bootstrap.Toast(toastEl, {
+                autohide: true,
+                delay: 4000
+            });
+            toast.show();
+        }
+        const productPresets = {
+            '70% Single-Origin Dark Chocolate': {
+                weight: '100',
+                price: '15.00',
+                image: 'dark-70.png'
+            },
+            'Roasted Almond Milk Chocolate': {
+                weight: '200',
+                price: '25.00',
+                image: 'almond-milk.png'
+            },
+            'Sea Salt Caramel Dark Bar': {
+                weight: '150',
+                price: '20.00',
+                image: 'sea-salt-caramel.png'
+            },
+            'Artisan Truffle Assortment Box': {
+                weight: '500',
+                price: '65.00',
+                image: 'truffle-box.png'
             }
-        });
-    }
+        };
+
+        const nameSelect = document.getElementById('name');
+        const weightInput = document.getElementById('weight');
+        const priceInput = document.getElementById('price');
+        const imageInput = document.getElementById('product_image');
+
+        if (nameSelect && weightInput && priceInput) {
+            nameSelect.addEventListener('change', function() {
+                const preset = productPresets[this.value];
+                if (preset) {
+                    weightInput.value = preset.weight;
+                    priceInput.value = preset.price;
+
+                } else {
+                    weightInput.value = '';
+                    priceInput.value = '';
+                    imageInput.value = '';
+                }
+            });
+        }
 
 
 
-    
-});
 
-
-
+    });
 </script>
 <?php
 
