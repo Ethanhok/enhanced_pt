@@ -28,7 +28,8 @@ class DashboardController {
     }
 
     private function askGemini($title, $data) {
-       $apiKey = getenv('GEMINI_API_KEY') ?: 'YOUR_GEMINI_API_KEY';
+      require_once __DIR__ . '/../config.php';
+        $apiKey = GEMINI_API_KEY;
         $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" . $apiKey;
 
       $prompt = "Analyze {$title} in 3 short bullet points based ONLY on this data (do not fabricate numbers). Use RM (not $). Do not use markdown bolding (**):\n" . json_encode($data);
