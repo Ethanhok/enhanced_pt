@@ -60,12 +60,19 @@ class LoginController {
 
             // 比对邮箱是否存在，以及 MD5 加密后的密码是否一致
             if ($staff && md5($password) === $staff['fld_staff_password']) {
+                // 拦截已被软删除（Inactive）的员工账号
+                if (isset($staff['fld_staff_status']) && $staff['fld_staff_status'] === 'Inactive') {
+                    $error = "This account has been deactivated. Please contact an administrator.";
+                    require_once 'views/login.php';
+                    return;
+                }
                 // 登录成功，把用户信息存入 Session
                 $_SESSION['staff'] = [
                     'fld_staff_num'   => $staff['fld_staff_num'],
                     'fld_staff_name'  => $staff['fld_staff_name'],
                     'fld_staff_email' => $staff['fld_staff_email'],
                     'fld_staff_role'  => $staff['fld_staff_role'],
+                    'fld_staff_status' => $staff['fld_staff_status'] ?? 'Active',
                 ];
 
                 header("Location: " . BASE_URL . "index.php");

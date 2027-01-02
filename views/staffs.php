@@ -22,21 +22,21 @@
             </div>
         </div>
 
-       <form method="post" action="<?= BASE_URL ?>staffcontroller/save" class="needs-validation" novalidate>
+        <form method="post" action="<?= BASE_URL ?>staffcontroller/save" class="needs-validation" novalidate>
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
                     <label class="form-label">Staff ID *</label>
                     <input type="text" name="fld_staff_num" id="fld_staff_num" class="form-control" placeholder="Enter Staff ID"
-                           value="<?= @$staff['fld_staff_num'] ?>"
-                           <?= isset($staff) ? "readonly" : "" ?> required>
+                        value="<?= @$staff['fld_staff_num'] ?>"
+                        <?= isset($staff) ? "readonly" : "" ?> required>
                     <div class="invalid-feedback">
                         Please enter the Staff ID.
                     </div>
                 </div>
-               <div class="col-md-4">
+                <div class="col-md-4">
                     <label class="form-label">Name *</label>
                     <input type="text" name="fld_staff_name" id="fld_staff_name" class="form-control" placeholder="Enter Staff Name"
-                           value="<?= @$staff['fld_staff_name'] ?>" required>
+                        value="<?= @$staff['fld_staff_name'] ?>" required>
                     <div class="invalid-feedback">
                         Please enter the Staff Name.
                     </div>
@@ -44,7 +44,7 @@
                 <div class="col-md-4">
                     <label class="form-label">Phone Number *</label>
                     <input type="text" name="fld_staff_phone" id="fld_staff_phone" class="form-control" placeholder="Enter Phone Number"
-                           value="<?= @$staff['fld_staff_phone'] ?>" required>
+                        value="<?= @$staff['fld_staff_phone'] ?>" required>
                     <div class="invalid-feedback">
                         Please enter the Phone Number.
                     </div>
@@ -52,32 +52,32 @@
                 <div class="col-md-4">
                     <label class="form-label">Email Address *</label>
                     <input type="email" name="fld_staff_email" id="fld_staff_email" class="form-control" placeholder="Enter Email Address"
-                           value="<?= @$staff['fld_staff_email'] ?>" required>
+                        value="<?= @$staff['fld_staff_email'] ?>" required>
                     <div class="invalid-feedback">
                         Please enter a valid Email Address.
                     </div>
                 </div>
-               
+
                 <div class="col-md-4">
                     <label class="form-label">
                         Password <?= isset($staff) ? " (Leave blank to keep current)" : "*" ?>
                     </label>
                     <input type="password" name="fld_staff_password" id="fld_staff_password" class="form-control" placeholder="<?= isset($staff) ? "Enter New Password (optional)" : "Enter Password" ?>"
-                            <?= isset($staff) ? "" : "required" ?>>
+                        <?= isset($staff) ? "" : "required" ?>>
                     <div class="invalid-feedback">
                         Please enter a valid Password.
                     </div>
-                 </div>
-              <div class="col-md-4">
-                <label class="form-label">Role *</label>
-                <select name="fld_staff_role" id="fld_staff_role" class="form-select" required>
-                    <option value="" disabled <?= !isset($staff) ? "selected" : "" ?>>Select Role</option>
-                    <option value="Admin" <?= (isset($staff) && $staff['fld_staff_role'] == 'Admin') ? 'selected' : '' ?>>Admin</option>
-                    <option value="Normal Staff" <?= (isset($staff) && $staff['fld_staff_role'] == 'Normal Staff') ? 'selected' : '' ?>>Normal Staff</option>
-                </select>
-                <div class="invalid-feedback">
-                    Please select a role.
                 </div>
+                <div class="col-md-4">
+                    <label class="form-label">Role *</label>
+                    <select name="fld_staff_role" id="fld_staff_role" class="form-select" required>
+                        <option value="" disabled <?= !isset($staff) ? "selected" : "" ?>>Select Role</option>
+                        <option value="Admin" <?= (isset($staff) && $staff['fld_staff_role'] == 'Admin') ? 'selected' : '' ?>>Admin</option>
+                        <option value="Normal Staff" <?= (isset($staff) && $staff['fld_staff_role'] == 'Normal Staff') ? 'selected' : '' ?>>Normal Staff</option>
+                    </select>
+                    <div class="invalid-feedback">
+                        Please select a role.
+                    </div>
                 </div>
             </div>
 
@@ -117,17 +117,20 @@
                         <th>Phone</th>
                         <th>Email</th>
                         <th>Role</th>
+                        <th>Status</th>
                         <th>Actions</th>
+
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($staffs)): ?>
                         <tr>
-                            <td colspan="6" class="text-center">No staff members found</td>
+                            <td colspan="7" class="text-center">No staff members found</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($staffs as $s): ?>
-                            <tr>
+                            <?php $isInactive = (($s['fld_staff_status'] ?? 'Active') === 'Inactive'); ?>
+                            <tr class="<?= $isInactive ? 'text-muted opacity-50' : '' ?>">
                                 <td><?= $s['fld_staff_num'] ?></td>
                                 <td><?= $s['fld_staff_name'] ?></td>
                                 <td><?= $s['fld_staff_phone'] ?></td>
@@ -140,13 +143,29 @@
                                     <?php endif; ?>
                                 </td>
                                 <td>
+                                    <?php if ($isInactive): ?>
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-success">Active</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
                                     <a href="<?= BASE_URL ?>staffcontroller/edit/<?= $s['fld_staff_num'] ?>" class="btn btn-warning btn-sm text-dark">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    <a href="<?= BASE_URL ?>staffcontroller/delete/<?= $s['fld_staff_num'] ?>"
-                                       class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this staff?')">
-                                        <i class="bi bi-trash"></i>
-                                    </a>
+                                    <?php if (!$isInactive): ?>
+                                        <a href="<?= BASE_URL ?>staffcontroller/delete/<?= $s['fld_staff_num'] ?>"
+                                            class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Are you sure you want to deactivate this staff?')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    <?php else: ?>
+                                        <a href="<?= BASE_URL ?>staffcontroller/restore/<?= $s['fld_staff_num'] ?>"
+                                            class="btn btn-success btn-sm"
+                                            onclick="return confirm('Are you sure you want to reactivate this staff?')">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                        </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -158,30 +177,30 @@
 </div>
 
 <?php if (!empty($flash)): ?>
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="staffToast" class="toast align-items-center text-bg-<?= htmlspecialchars($flash['context']) ?> border-0" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-            <div class="toast-body">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                <?= htmlspecialchars($flash['message']) ?>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="staffToast" class="toast align-items-center text-bg-<?= htmlspecialchars($flash['context']) ?> border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <?= htmlspecialchars($flash['message']) ?>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
     </div>
-</div>
 <?php endif; ?>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const toastEl = document.getElementById('staffToast');
-    if (toastEl) {
-        const toast = new bootstrap.Toast(toastEl, {
-            autohide: true,
-            delay: 4000
-        });
-        toast.show();
-    }
-});
+    document.addEventListener('DOMContentLoaded', function() {
+        const toastEl = document.getElementById('staffToast');
+        if (toastEl) {
+            const toast = new bootstrap.Toast(toastEl, {
+                autohide: true,
+                delay: 4000
+            });
+            toast.show();
+        }
+    });
 </script>
 
 

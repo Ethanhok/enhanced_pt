@@ -60,4 +60,11 @@ class StaffController extends Controller {
         header("Location: " . BASE_URL . "staffcontroller");
         exit();
     }
+
+    public function restore($id) {
+        $this->model->restore($id);
+        $this->flash('Staff reactivated successfully.', 'success');
+        header("Location: " . BASE_URL . "staffcontroller");
+        exit();
+    }
 }

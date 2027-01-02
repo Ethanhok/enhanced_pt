@@ -8,7 +8,7 @@ class StaffModel {
     }
 
     public function readAll() {
-        $sql = "SELECT * FROM tbl_staffs_a215521 ORDER BY fld_staff_num ASC";
+       $sql = "SELECT * FROM tbl_staffs_a215521 ORDER BY fld_staff_status ASC, fld_staff_num ASC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -78,7 +78,7 @@ class StaffModel {
         }
 
     public function delete($id) {
-        $sql = "DELETE FROM tbl_staffs_a215521 WHERE fld_staff_num = :id";
+       $sql = "UPDATE tbl_staffs_a215521 SET fld_staff_status = 'Inactive' WHERE fld_staff_num = :id";
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(":id", $id);
         $stmt->execute();
@@ -90,5 +90,11 @@ class StaffModel {
         $stmt->bindParam(":email", $email);
         $stmt->execute();
         return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    public function restore($id) {
+        $sql = "UPDATE tbl_staffs_a215521 SET fld_staff_status = 'Active' WHERE fld_staff_num = :id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindParam(":id", $id);
+        $stmt->execute();
     }
 }
