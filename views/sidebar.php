@@ -15,7 +15,7 @@
         </li>
         <?php if (isset($_SESSION['staff']) && $_SESSION['staff']['fld_staff_role'] === 'Admin'): ?>
         <li class="nav-item mb-3">
-          <a href="<?php echo BASE_URL; ?>index.php" class="text-decoration-none text-white">
+          <a href="<?php echo BASE_URL; ?>index.php?url=dashboardcontroller" class="text-decoration-none text-white">
             <i class="bi bi-bar-chart-line-fill me-2"></i>
             Dashboard
           </a>
